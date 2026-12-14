@@ -25,8 +25,9 @@ public class CorsFilter implements Filter {
         HttpServletRequest req = (HttpServletRequest) sr;
         HttpServletResponse resp = (HttpServletResponse) sr1;
 
-        chain.doFilter(sr, sr1);
-
+        // CORS-заголовки потрібно виставляти ДО chain.doFilter: після нього відповідь
+        // (особливо велика, chunked) вже може бути надіслана, і заголовок губиться -
+        // браузер тоді блокує запит (наприклад, GET /cart/history з фронтенда).
         resp.setHeader("Access-Control-Allow-Origin", "*");
         String reqMethod = req.getHeader("access-control-request-method");
         if(reqMethod != null) {
@@ -36,6 +37,8 @@ public class CorsFilter implements Filter {
         if(reqHeaders != null) {
             resp.setHeader("Access-Control-Allow-Headers", reqHeaders);
         }
+
+        chain.doFilter(sr, sr1);
     }
 
 }
